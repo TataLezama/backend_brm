@@ -1,0 +1,7 @@
+{
+  "name": "Backend BRM",
+  "version": "0.0.1",
+  "description": "API REST para gestión de inventario y compras.",
+  "title": "Documentación API Inventario",
+  "url": "http://localhost:3000/api"
+}

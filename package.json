@@ -1,0 +1,27 @@
+{
+  "name": "desarrollador_backend_brm",
+  "version": "0.0.1",
+  "description": "Prueba para ingreso de desarrollador backend en BRM",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "nodemon src/index.js",
+    "docs": "apidoc -i src/routes -o apidoc",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "Katherine Lezama",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.16.3",
+    "pg-hstore": "^2.3.4",
+    "sequelize": "^6.37.7"
+  },
+  "devDependencies": {
+    "apidoc": "^1.2.0",
+    "nodemon": "^3.1.10"
+  }
+}
