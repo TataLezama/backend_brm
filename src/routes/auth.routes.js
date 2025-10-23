@@ -16,23 +16,12 @@ const router = Router();
  * @apiBody {String} password Contraseña del usuario.
  * @apiBody {String="admin","client"} [role="client"] Rol del usuario (solo para pruebas o administradores).
  *
- * @apiSuccess {String} message Mensaje de confirmación.
- * @apiSuccess {Object} user Datos del usuario creado.
- * @apiSuccess {UUID} user.id ID del usuario.
- * @apiSuccess {String} user.name Nombre del usuario.
- * @apiSuccess {String} user.email Email registrado.
- * @apiSuccess {String} user.role Rol asignado.
+ * @apiSuccess {String} token Token JWT para autenticación.
  *
  * @apiSuccessExample {json} Ejemplo de respuesta:
  * HTTP/1.1 201 Created
  * {
- *   "message": "Usuario registrado exitosamente",
- *   "user": {
- *     "id": "6c87e0b9-2af6-4f8e-a3c8-4e4b2bcd0a1f",
- *     "name": "Katherine Lezama",
- *     "email": "kathe@example.com",
- *     "role": "client"
- *   }
+ *   "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
  * }
  *
  * @apiError (400) UsuarioExiste El correo ya está registrado.
@@ -49,18 +38,17 @@ const router = Router();
  * @apiBody {String} email Correo electrónico registrado.
  * @apiBody {String} password Contraseña del usuario.
  *
- * @apiSuccess {String} message Mensaje de éxito.
  * @apiSuccess {String} token Token JWT para autenticación.
  *
  * @apiSuccessExample {json} Ejemplo de respuesta:
  * HTTP/1.1 200 OK
  * {
- *   "message": "Login exitoso",
  *   "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
  * }
  *
- * @apiError (400) CredencialesInvalidas Email o contraseña incorrectos.
- * @apiError (500) ServerError Error interno al iniciar sesión.
+ * @apiError (401) CredencialesInvalidas Email o contraseña incorrectos.
+ * @apiError (404) NotFound Usuario no existe.
+ * @apiError (500) ServerError Error interno al registrar el usuario.
  */
 
 router.post('/register', register);

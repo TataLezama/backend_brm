@@ -20,8 +20,11 @@ const register = async (req, res) => {
     res.status(201).json({ token });
 
   } catch (error) {
-    console.log(error);
-    res.status(500).json({ error: 'Error al registrar el usuario' });
+    if ( error.parent?.code === '23505' ) {
+      return res.status(400).json({ error: 'El correo ya está registrado' });
+    } else {
+      res.status(500).json({ error: 'Error interno al registrar el usuario' });
+    }
   }
 };
 
@@ -32,14 +35,14 @@ const login = async (req, res) => {
     const user = await User.findOne({ where: { email } });
 
     if (!user) {
-      return res.status(404).json({ error: 'Usuario no encontrado' });
+      return res.status(404).json({ error: 'Usuario no existe' });
     }
 
     const passwordDB = await user.getDataValue('password');
     const passwordMatch = bcrypt.compareSync(password, passwordDB);
 
     if (!passwordMatch) {
-      return res.status(401).json({ error: 'Contraseña incorrecta' });
+      return res.status(401).json({ error: 'Email o contraseña incorrectos' });
     }
 
     const token = jwt.sign({ id: user.id, name: user.name, role: user.role }, process.env.JWT_SECRET);
@@ -47,7 +50,7 @@ const login = async (req, res) => {
     res.status(200).json({ token });
 
   } catch (error) {
-    res.status(500).json({ error: 'Error al ingresar al usuario' });
+    res.status(500).json({ error: 'Error interno al registrar el usuario' });
   }
 };
 

@@ -2,7 +2,9 @@ import dotenv from 'dotenv';
 import app from './app.js';
 import sequelize from './config/database.js';
 
-
+/**
+ * Activar para crear las tablas en la base de datos
+ **/ 
 import './models/index.js';
 // import './models/User.js';
 // import './models/Product.js';
@@ -10,7 +12,6 @@ import './models/index.js';
 // import './models/OrderProduct.js';
 
 dotenv.config();
-
 
 const main = async () => {
   try {

@@ -1,18 +1,35 @@
 import Product from '../models/Product.js';
 
+const findProductById = async (id) => {
+  try {
+    const product = await Product.findByPk(id);
+    return product;
+  } catch (error) {
+    res.status(500).json({ error: 'Error al obtener el producto' });
+  }
+};
+
 const getAllProducts = async (req, res) => {
   try {
     const products = await Product.findAll();
+
     res.status(200).json(products);
+
   } catch (error) {
     res.status(500).json({ error: 'Error al obtener todos los productos' });
   }
 };
 
-const getProductById = async (id) => {
+const getProductById = async (req, res) => {
   try {
-    const product = await Product.findByPk(id);
-    return product;
+    const { id } = req.params;
+    const product = await findProductById(id);
+
+    if ( !product )
+        return res.status(404).json({ error: 'El producto no existe' });
+    
+    res.status(200).json(product);
+
   } catch (error) {
     res.status(500).json({ error: 'Error al obtener el producto' });
   }
@@ -29,17 +46,21 @@ const createProduct = async (req, res) => {
     });
     res.status(201).json(product);
   } catch (error) {
-    console.log(error);
-    res.status(500).json({ error: 'Error al crear el producto' });
+    if ( error.parent?.code === '23505' ) {
+      return res.status(400).json({ error: 'El batchNumber ya está registrado' });
+    } else {
+      res.status(500).json({ error: 'Error al crear el producto' });
+    }
   }
 };
 
 const updateProduct = async (req, res) => {
   try {
-    const product = await getProductById(req.params.id);
+    const { id } = req.params;
+    const product = await findProductById(id);
 
     if (!product)
-      return res.status(404).json({ error: 'Producto no encontrado' });
+      return res.status(404).json({ error: 'El producto no existe' });
 
     const { name, price, stock, batchNumber } = req.body;
 
@@ -52,22 +73,27 @@ const updateProduct = async (req, res) => {
     }
 
     const productDB = await Product.update(productUpdate, {
-      where: { id: req.params.id },
+      where: { id: id },
       returning: true,
     });
 
     res.status(200).json(productDB);
   } catch (error) {
-    res.status(500).json({ error: 'Error al actualizar el producto' });
+    if(error.parent?.code === '23505') {
+      return res.status(400).json({ error: 'El batchNumber ya está registrado' });
+    } else {
+      res.status(500).json({ error: 'Error al actualizar el producto' });
+    }
   }
 };
 
 const deleteProduct = async (req, res) => {
   try {
-    const product = await getProductById(req.params.id);
+    const { id } = req.params;
+    const product = await findProductById(id);
 
     if (!product)
-      return res.status(404).json({ error: 'Producto no encontrado' });
+      return res.status(404).json({ error: 'El producto no existe' });
 
     const productDB = await Product.destroy({
       where: { id: product.id },
@@ -76,8 +102,9 @@ const deleteProduct = async (req, res) => {
 
     res.status(200).json(productDB);
   } catch (error) {
+    console.log(error);
     res.status(500).json({ error: 'Error al eliminar el producto' });
   }
 };
 
-export { getAllProducts, createProduct, updateProduct, deleteProduct };
+export { getAllProducts, getProductById, createProduct, updateProduct, deleteProduct };

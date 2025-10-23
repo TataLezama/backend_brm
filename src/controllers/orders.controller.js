@@ -3,6 +3,7 @@ import { getUserById } from './users.controller.js';
 import Order from '../models/Order.js';
 import OrderProduct from '../models/OrderProduct.js';
 import Product from '../models/Product.js';
+import User from '../models/User.js';
 
 const getAllOrders = async (req, res) => {
   try {
@@ -17,28 +18,36 @@ const getAllOrders = async (req, res) => {
 
     if ( user.role === 'admin' ){
         orders = await Order.findAll({
-            include: [{
-                model: Product,
-                as: 'products',
-                through: {
-                  model: OrderProduct,
-                  attributes: ['quantity', 'price'],
-                },
-                attributes: ['name'],
-            }],
+          attributes: {  exclude: ['userId'] },
+          include: [
+            {
+              model: Product,
+              as: 'products',
+              through: {
+                attributes: ['quantity', 'price'],
+              },
+            },
+            {
+              model: User,
+              attributes: ['id', 'name', 'email'],
+            },
+          ],
         });
+
     } else {
         orders = await Order.findAll({ 
           where: { userId: user.id },
-          include: [{
-            model: Product,
-            as: 'products',
-            through: {
-              model: OrderProduct,
-              attributes: ['quantity', 'price'],
+          attributes: {  exclude: ['userId'] },
+          include: [
+            {
+              model: Product,
+              as: 'products',
+              attributes: ['id', 'name', 'batchNumber'],
+              through: {
+                attributes: ['quantity', 'price'],
+              },
             },
-            attributes: ['name'],
-          }],
+          ],
         });
     }
 
@@ -52,6 +61,8 @@ const getAllOrders = async (req, res) => {
 
 const getOrderById = async (req, res) => {
   try {
+    let order;
+    const { id } = req.params;
     const { userId } = req.body;
 
     const user = await getUserById(userId);
@@ -59,17 +70,36 @@ const getOrderById = async (req, res) => {
     if (!user)
         return res.status(404).json({ error: 'Usuario no encontrado' });
 
-    const order = await Order.findByPk(req.params.id, {
-      include: [{
-        model: Product,
-        as: 'products',
-        through: {
-          model: OrderProduct,
-          attributes: ['quantity', 'price'],
-        },
-        attributes: ['name'],
-      }],
-    });
+    if ( user.role === 'admin' ){
+       order = await Order.findByPk(id, {
+          attributes: {  exclude: ['userId'] },
+          include: [
+            {
+              model: Product,
+              as: 'products',
+              through: {
+                attributes: ['quantity', 'price'],
+              },
+            },
+            {
+              model: User,
+              attributes: ['id', 'name', 'email'],
+            },
+          ],
+        });
+    } else {
+      order = await Order.findByPk(id, {
+        include: [{
+          model: Product,
+          as: 'products',
+          through: {
+            model: OrderProduct,
+            attributes: ['quantity', 'price'],
+          },
+          attributes: ['name', 'batchNumber'],
+        }],
+      });
+    }
 
     if ( !order )
         return res.status(404).json({ error: 'Orden no fue encontrada' });
@@ -87,15 +117,50 @@ const getOrderById = async (req, res) => {
 
 const createOrder = async (req, res) => {
   try {
-    const { userId, purchaseDate, total, products } = req.body;
+    let productsInsert = [];
+    let total = 0;
+    const { userId, products } = req.body;
+
+    if ( !userId ){
+      return res.status(400).json({ error: 'Falta el campo userId' });
+    } else {
+      const user = await getUserById(userId);
+
+      if (!user)
+          return res.status(404).json({ error: 'Usuario no existe' });
+    }
+
+    if ( !products || products.length === 0 )
+        return res.status(400).json({ error: 'Falta el campo products' });
+
+    for ( const product of products ) {
+      if ( !product.quantity )
+            return res.status(400).json({ error: 'Falta el campo quantity en algunos productos' });
+          
+      if ( !product.id ){
+        return res.status(400).json({ error: 'Falta el campo Id en algunos productos' });
+      } else {
+        const productDB = await Product.findByPk(product.id);
+        if ( !productDB )
+            return res.status(404).json({ error: 'El producto no existe' });
+
+        productsInsert.push({
+          id: productDB.id,
+          quantity: product.quantity,
+          price: productDB.price,
+        });
+        total += product.quantity * productDB.price;
+      }
+
+    }
 
     const order = await Order.create({
         userId,
-        purchaseDate: purchaseDate || new Date(),
+        purchaseDate: new Date(),
         total,
     });
 
-    const orderProducts = await OrderProduct.bulkCreate(products.map(product => ({
+    const orderProducts = await OrderProduct.bulkCreate(productsInsert.map(product => ({
         orderId: order.id,
         productId: product.id,
         quantity: product.quantity,
@@ -118,7 +183,7 @@ const getOrderProductsHistory = async (req, res) => {
     const user = await getUserById(userId);
 
     if (!user)
-        return res.status(404).json({ error: 'Usuario no encontrado' });
+        return res.status(404).json({ error: 'Usuario no existe' });
 
     const orders = await Order.findAll({
       where: { userId: user.id },

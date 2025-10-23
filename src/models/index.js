@@ -8,12 +8,14 @@ Order.belongsTo(User, { foreignKey: 'userId', targetKey: 'id' });
 
 Order.belongsToMany(Product, {
   through: OrderProduct,
+  as: 'products',
   foreignKey: 'orderId',
   otherKey: 'productId',
 });
 
 Product.belongsToMany(Order, {
   through: OrderProduct,
+  as: 'orders',
   foreignKey: 'productId',
   otherKey: 'orderId',
 });

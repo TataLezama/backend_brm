@@ -8,53 +8,44 @@ const router = Router();
  * @api {get} /history Obtener historial de productos comprados
  * @apiName GetOrderProductsHistory
  * @apiGroup Orders
- * @apiVersion 1.0.0
- * @apiPermission client
+ * @apiVersion 0.0.1
+ * @apiPermission client | admin
  * @apiDescription Devuelve un historial de todos los productos comprados por el usuario autenticado,  
- * incluyendo fecha de compra, cantidad, precio unitario y subtotal.
+ * incluyendo fecha de compra, cantidad y precio unitario.
  *
  * @apiHeader {String} Authorization Token JWT del usuario autenticado.
  *
- * @apiSuccess {String} message Mensaje descriptivo.
- * @apiSuccess {Number} totalProductos Cantidad total de productos comprados.
  * @apiSuccess {Object[]} historial Lista de productos comprados.
  * @apiSuccess {UUID} historial.orderId ID de la orden donde se realizó la compra.
- * @apiSuccess {Date} historial.fecha Fecha en que se realizó la compra.
- * @apiSuccess {UUID} historial.productoId ID del producto comprado.
- * @apiSuccess {String} historial.nombre Nombre del producto.
- * @apiSuccess {Number} historial.cantidad Cantidad adquirida.
- * @apiSuccess {Number} historial.precioUnitario Precio unitario del producto.
- * @apiSuccess {Number} historial.subtotal Subtotal calculado (cantidad × precioUnitario).
+ * @apiSuccess {Date} historial.purchaseDate Fecha en que se realizó la compra.
+ * @apiSuccess {UUID} historial.productId ID del producto comprado.
+ * @apiSuccess {String} historial.name Nombre del producto.
+ * @apiSuccess {Number} historial.quantity Cantidad adquirida.
+ * @apiSuccess {Number} historial.price Precio unitario del producto.
  *
  * @apiSuccessExample {json} Ejemplo de respuesta:
  * HTTP/1.1 200 OK
- * {
- *   "message": "Historial de productos comprados",
- *   "totalProductos": 4,
- *   "historial": [
- *     {
- *       "orderId": "b0e7a...",
- *       "fecha": "2025-10-22T16:21:10.000Z",
- *       "productoId": "f2a1b...",
- *       "nombre": "Monitor 24''",
- *       "cantidad": 1,
- *       "precioUnitario": 150,
- *       "subtotal": 150
- *     },
- *     {
- *       "orderId": "b0e7a...",
- *       "fecha": "2025-10-22T16:21:10.000Z",
- *       "productoId": "a9c33...",
- *       "nombre": "Teclado mecánico",
- *       "cantidad": 2,
- *       "precioUnitario": 50,
- *       "subtotal": 100
- *     }
- *   ]
- * }
+ * [
+ *   {
+ *     "orderId": "b0e7a...",
+ *     "purchaseDate": "2025-10-22T16:21:10.000Z",
+ *     "productId": "f2a1b...",
+ *     "name": "Monitor 24''",
+ *     "quantity": 1,
+ *     "price": 150
+ *   },
+ *   {
+ *     "orderId": "b0e7a...",
+ *     "purchaseDate": "2025-10-22T16:21:10.000Z",
+ *     "productId": "a9c33...",
+ *     "name": "Teclado mecánico",
+ *     "quantity": 2,
+ *     "price": 50
+ *   }
+ * ]
  *
- * @apiError (401) Unauthorized Token no proporcionado o inválido.
- * @apiError (500) ServerError Error interno al obtener el historial de productos.
+ * @apiError (401) Unauthorized Token no proporcionado o inválido | Usuario no encontrado.
+ * @apiError (500) ServerError Error interno al obtener el historial de productos comprados.
  */
 
 router.get('/', authMiddleware, getOrderProductsHistory);
